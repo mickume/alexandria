@@ -14,12 +14,11 @@ import {
   TagChips,
   TopicPath,
   useSnapshotWatch,
+  workspaceChipClass,
 } from '../components/LinkCard';
 import { WorkspacePicker } from '../components/WorkspacePicker';
 import { byName, formatDate } from '../format';
 import { Button } from '@/components/ui/button';
-import { badgeVariants } from '@/components/ui/badge';
-import { cn } from '@/lib/utils';
 import { useConfirm } from '../confirm';
 
 /** What the owner confirms before a link is deleted from its detail page. */
@@ -221,10 +220,7 @@ function Sidebar({ link, onChange }: { link: Link; onChange: (link: Link) => voi
           <ul className="detail-workspaces" aria-label="Workspaces">
             {link.workspaces.map((w) => (
               <li key={w.id}>
-                <PageLink
-                  to={`/workspaces/${w.id}`}
-                  className={cn(badgeVariants({ variant: 'outline' }), 'workspace-chip')}
-                >
+                <PageLink to={`/workspaces/${w.id}`} className={workspaceChipClass}>
                   {w.name}
                 </PageLink>
                 <Button

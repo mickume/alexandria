@@ -224,6 +224,16 @@ export interface CardActions {
   onUnarchive?: (link: Link) => void;
 }
 
+/**
+ * A workspace's chip: tinted in the theme's workspace colour and dashed, so
+ * that it is not taken for a topic (outlined) or a tag (filled).
+ */
+export const workspaceChipClass = cn(
+  badgeVariants({ variant: 'outline' }),
+  'border-dashed border-workspace/50 bg-workspace/10 text-workspace',
+  '[a&]:hover:bg-workspace/20 [a&]:hover:text-workspace',
+);
+
 /** The workspaces a link is in, each a chip linking to the workspace's page. */
 export function WorkspaceChips({ workspaces }: { workspaces: { id: string; name: string }[] }) {
   if (workspaces.length === 0) return null;
@@ -231,10 +241,7 @@ export function WorkspaceChips({ workspaces }: { workspaces: { id: string; name:
     <ul className="workspace-chips" aria-label="Workspaces">
       {workspaces.map((w) => (
         <li key={w.id}>
-          <PageLink
-            to={`/workspaces/${w.id}`}
-            className={cn(badgeVariants({ variant: 'outline' }), 'workspace-chip')}
-          >
+          <PageLink to={`/workspaces/${w.id}`} className={workspaceChipClass}>
             {w.name}
           </PageLink>
         </li>

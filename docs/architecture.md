@@ -111,8 +111,9 @@ account and checks the PKCE verifier as Google does.
   its own (its tab already names it; the heading is there for screen readers
   only), so its content starts right under the header; a link's or a
   workspace's name is a light heading. Links are the rows of one bordered box (title and actions,
-  a line of facts, a two-line summary, the topic as an outlined badge and the
-  tags as filled ones; no thumbnails, the actions showing on hover or focus).
+  a line of facts, a two-line summary, the workspaces as dashed badges tinted
+  in the theme's workspace blue (`--workspace`), the topic as an outlined badge
+  and the tags as filled ones; no thumbnails, the actions showing on hover or focus).
   The main action of a screen is the dark primary button and destructive ones
   are red; the account's deletion sits in a red-bordered box. Light and dark
   follow `prefers-color-scheme`. `components/Icon.tsx` draws the 16 px line icons

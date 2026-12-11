@@ -928,11 +928,6 @@
     list-style: none;
   }
 
-  /* A workspace chip is dashed, so it is not taken for a topic (outlined) or a tag (filled). */
-  .workspace-chip {
-    border-style: dashed;
-  }
-
   /* Actions: small quiet buttons at the end of a row, or under a link's facts. */
   .card-actions {
     display: flex;

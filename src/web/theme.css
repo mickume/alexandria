@@ -37,6 +37,11 @@
    * mark, the current tab, a pin and the words a search matched.
    */
   --brand: oklch(0.56 0.13 42);
+  /*
+   * Not one of shadcn/ui's: the colour of a workspace's chip, a cool blue, so
+   * that it is not taken for a topic (outlined, neutral) or a tag (filled, neutral).
+   */
+  --workspace: oklch(0.5 0.11 245);
   /* The lift of a surface off the page. */
   --shadow-surface: 0 1px 2px 0 oklch(0.2 0.01 60 / 0.05);
   --chart-1: oklch(0.646 0.222 41.116);
@@ -68,6 +73,7 @@
     --ring: oklch(0.556 0.01 65);
     --warning: oklch(0.8 0.14 80);
     --brand: oklch(0.74 0.12 50);
+    --workspace: oklch(0.76 0.1 240);
     --shadow-surface: 0 1px 2px 0 oklch(0 0 0 / 0.3);
     --chart-1: oklch(0.488 0.243 264.376);
     --chart-2: oklch(0.696 0.17 162.48);
@@ -100,6 +106,7 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-workspace: var(--workspace);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
