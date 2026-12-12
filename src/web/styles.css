@@ -232,18 +232,14 @@
     align-items: center;
     gap: 0.5rem;
     margin-left: auto;
-    /* Room for the search box at its narrowest and the sign-out button. */
-    min-width: 12.75rem;
+    /* Room for the search box at its narrowest. */
+    min-width: 10rem;
   }
 
   .site-header-actions > .search {
     flex: 0 1 28rem;
     width: 28rem;
     min-width: 10rem;
-  }
-
-  .site-header-actions form {
-    margin: 0;
   }
 
   /* The tabs: one per section, the current one underlined. */

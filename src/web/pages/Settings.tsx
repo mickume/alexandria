@@ -50,7 +50,26 @@ function ExportSection() {
   );
 }
 
-/** The settings page: tokens, decay, importing, exporting and leaving. */
+/** The sign-out section: ends the session on this device and goes to the sign-in page. */
+function SignOutSection() {
+  return (
+    <section aria-labelledby="signout-heading">
+      <h2 id="signout-heading">Sign out</h2>
+      <p className="muted">Ends your session on this device.</p>
+      <form method="post" action="/auth/signout">
+        <Button
+          type="submit"
+          variant="outline"
+          className="border-caution dark:border-caution hover:border-caution"
+        >
+          Sign out
+        </Button>
+      </form>
+    </section>
+  );
+}
+
+/** The settings page: tokens, decay, importing, exporting, signing out and leaving. */
 export function Settings() {
   const [list, setList] = useState<Token[] | null>(null);
   const [name, setName] = useState('');
@@ -136,6 +155,7 @@ export function Settings() {
       <DecaySection />
       <ImportSection />
       <ExportSection />
+      <SignOutSection />
       <DeleteAccountSection />
     </section>
   );

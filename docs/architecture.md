@@ -83,7 +83,7 @@ account and checks the PKCE verifier as Google does.
   ones, infinite scroll, deleting with undo), `pages/Pinned` (the pinned
   links in pin order, from `GET /api/v1/links?is=pinned`, reordered by
   drag), `pages/LinkDetail` and
-  `pages/Settings` (tokens, and among its sections `pages/ImportSection`: the
+  `pages/Settings` (tokens, signing out, and among its sections `pages/ImportSection`: the
   drop zone, the workspace to add the links to, which can be a new one, and
   the import's progress), `pages/Search` (the results of the search box,
   `components/SearchBox`, which every page's header carries and which owns the
@@ -104,8 +104,8 @@ account and checks the PKCE verifier as Google does.
   sits under a light header on one line, which stays at the top of the window
   while the page scrolls (not on a phone): the mark (a link to the Stream), a
   row of underlined tabs (Stream, Workspaces, Topics, Tags, Ask, Expired,
-  Archive, Stats, Settings), the search box and a sign-out
-  button. The search box narrows first when the window does; below 78rem the
+  Archive, Stats, Settings) and the search box; signing out is on the Settings
+  page, an orange-bordered button just above the account's deletion. The search box narrows first when the window does; below 78rem the
   tabs show only their icons, and on a phone they move, with their labels, to
   a line of their own under the rest that scrolls sideways. A section page shows no title of
   its own (its tab already names it; the heading is there for screen readers

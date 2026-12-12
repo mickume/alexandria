@@ -178,6 +178,24 @@ describe('exporting from the settings page', () => {
   });
 });
 
+describe('signing out from the settings page', () => {
+  it('posts to the sign-out route from a button just above the account deletion', async () => {
+    renderPage('/settings', fakeApi());
+    const button = await screen.findByRole('button', { name: 'Sign out' });
+    const form = button.closest('form');
+    expect(form?.getAttribute('method')).toBe('post');
+    expect(form?.getAttribute('action')).toBe('/auth/signout');
+    const deletion = screen.getByRole('heading', { name: 'Delete account' });
+    expect(form!.compareDocumentPosition(deletion) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('is no longer in the header', async () => {
+    renderPage('/settings', fakeApi());
+    const header = await screen.findByRole('banner');
+    expect(within(header).queryByRole('button', { name: 'Sign out' })).toBeNull();
+  });
+});
+
 describe('deleting the account from the settings page', () => {
   function meApi() {
     return fakeApi().on('GET', '/api/v1/me', {

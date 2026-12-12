@@ -17,7 +17,6 @@ import { Tags } from './pages/Tags';
 import { Topics } from './pages/Topics';
 import { WorkspacePage } from './pages/Workspace';
 import { Workspaces } from './pages/Workspaces';
-import { Button } from '@/components/ui/button';
 import { Toaster } from '@/components/ui/sonner';
 import { ConfirmProvider } from './confirm';
 
@@ -114,8 +113,8 @@ function sectionOf(path: string): string {
 
 /**
  * The frame of every signed-in page: the header (on one line, the mark, a tab
- * per section, the search box and signing out) above the
- * page.
+ * per section and the search box) above the page. Signing out is on the
+ * Settings page.
  */
 function Layout({ location, children }: { location: Location; children: ReactNode }) {
   const section = sectionOf(location.path);
@@ -141,17 +140,6 @@ function Layout({ location, children }: { location: Location; children: ReactNod
         </nav>
         <div className="site-header-actions">
           <SearchBox location={location} />
-          <form method="post" action="/auth/signout">
-            <Button
-              type="submit"
-              variant="ghost"
-              size="icon"
-              aria-label="Sign out"
-              title="Sign out"
-            >
-              <Icon name="signout" />
-            </Button>
-          </form>
         </div>
       </header>
       <main className="page" tabIndex={-1}>
