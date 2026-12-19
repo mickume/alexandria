@@ -16,11 +16,13 @@
  * offline, after which it refuses every connection. POST /__page sets the
  * page one address serves, so a test can change it between two fetches.
  *
- * It also fakes the two APIs the retrievers ask (GITHUB_API_URL and
- * YOUTUBE_API_URL point here): GitHub's at /__github, which knows the
- * repository acme/widget, its README holding the word 'frobnicator', and
- * answers 503 for everything while it is down; and YouTube's at /__youtube,
- * which knows the video dQw4w9WgXcQ. https://github.com/acme/fallback is a
+ * It also fakes the three APIs the retrievers ask (GITHUB_API_URL,
+ * YOUTUBE_API_URL and X_API_URL point here): GitHub's at /__github, which
+ * knows the repository acme/widget, its README holding the word
+ * 'frobnicator', and answers 503 for everything while it is down; YouTube's
+ * at /__youtube, which knows the video dQw4w9WgXcQ; and FxTwitter's at /__x,
+ * which knows the post 1234567890123456789, its text holding the word
+ * 'jacquard'. https://github.com/acme/fallback is a
  * GitHub page for a repository its API does not know.
  *
  * Control: POST /__offline, POST /__online, POST /__page ({url, title, text}),
@@ -226,7 +228,25 @@ const videos: Record<string, unknown> = {
   },
 };
 
-/** Answers a request to the fake GitHub or YouTube API; false when it is for neither. */
+/** The fake FxTwitter API's posts, by id. */
+const posts: Record<string, unknown> = {
+  '1234567890123456789': {
+    type: 'status',
+    id: '1234567890123456789',
+    url: 'https://x.com/ada/status/1234567890123456789',
+    text: 'The Analytical Engine weaves algebraic patterns as the jacquard loom weaves flowers.',
+    created_timestamp: 1790856000,
+    likes: 12345,
+    reposts: 67,
+    replies: 42,
+    lang: 'en',
+    author: { screen_name: 'ada', name: 'Ada Lovelace' },
+    replying_to: null,
+    media: {},
+  },
+};
+
+/** Answers a request to a fake retriever API; false when it is for none of them. */
 function answerApi(url: URL, res: import('node:http').ServerResponse): boolean {
   if (url.pathname.startsWith('/__github/')) {
     const path = url.pathname.slice('/__github'.length);
@@ -241,6 +261,14 @@ function answerApi(url: URL, res: import('node:http').ServerResponse): boolean {
     res
       .writeHead(200, { 'Content-Type': 'application/json' })
       .end(JSON.stringify({ items: video ? [video] : [] }));
+    return true;
+  }
+  const post = /^\/__x\/2\/status\/(\d+)$/.exec(url.pathname);
+  if (post) {
+    const status = posts[post[1]!];
+    res
+      .writeHead(status ? 200 : 404, { 'Content-Type': 'application/json' })
+      .end(JSON.stringify({ code: status ? 200 : 404, status: status ?? null, thread: null }));
     return true;
   }
   if (url.pathname === '/__thumbnail.png') {

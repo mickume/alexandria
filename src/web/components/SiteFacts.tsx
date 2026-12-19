@@ -5,7 +5,7 @@ import { formatDate } from '../format';
 type Site = NonNullable<Link['site']>;
 
 /** The names the sites go by; a retriever not listed shows its own name, capitalised. */
-const SITE_NAMES: Record<string, string> = { github: 'GitHub', youtube: 'YouTube' };
+const SITE_NAMES: Record<string, string> = { github: 'GitHub', youtube: 'YouTube', x: 'X' };
 
 /** The name of the site a link was retrieved from, such as "GitHub". */
 export function siteName(site: Site): string {

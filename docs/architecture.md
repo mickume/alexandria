@@ -14,7 +14,7 @@ browser ──► Worker (src/worker/index.ts)
                      │
                      ├──► D1 (DB)          users, sessions, tokens, links, link_uses, rate_limits, …
                      ├──► FETCH_QUEUE ──► queue consumer ──► HOST_GATE (one DO per host) ──► origin sites,
-                     │                                                                     or GitHub's and YouTube's APIs
+                     │                                                                     or GitHub's, YouTube's and FxTwitter's APIs
                      ├──► INDEX_QUEUE ──► index worker ──► Workers AI (AI) and Vectorize (VECTORIZE)
                      └──► R2 (SNAPSHOTS)   snapshots: articles with their images, PDFs
 ```
@@ -38,7 +38,7 @@ browser ──► Worker (src/worker/index.ts)
   - `retrievers/`: the retrievers that ask a site's API instead of fetching
     its page (see [Retrievers](#retrievers)): what they share (`retriever.ts`,
     `api.ts`, `facts.ts`), the list of them (`registry.ts`), one module per
-    site (`github.ts`, `youtube.ts`), and the one-time retrieval of the links
+    site (`github.ts`, `youtube.ts`, `x.ts`), and the one-time retrieval of the links
     stored before them (`backfill.ts`).
 
 The stream (`links/stream.ts`, `listStream`) lists the pinned links by pin
@@ -381,8 +381,10 @@ link is, and the site's API a good one. A retriever (`retrievers/`) claims
 the addresses of one site by host and path and asks the site's API instead
 of fetching the page. `registry.ts` lists them (`RETRIEVERS`): `github`
 (a repository, an issue or a pull request, through the GitHub REST API, with
-`GITHUB_TOKEN` when set) and `youtube` (a video, through the YouTube Data
-API, only with `YOUTUBE_API_KEY`). The fetch consumer, the one-time retrieval
+`GITHUB_TOKEN` when set), `youtube` (a video, through the YouTube Data
+API, only with `YOUTUBE_API_KEY`) and `x` (a post or an X Article on x.com or
+twitter.com, through FxTwitter's API at `X_API_URL`, a third party that reads
+X: see [ADR 14](adr/14-retrieve-x-posts-through-fxtwitter.md)). The fetch consumer, the one-time retrieval
 and the website take every retriever from that list; adding one changes none
 of them.
 
@@ -392,7 +394,8 @@ host gate under the API's host name, with the fetcher's User-Agent and 15
 seconds each, and a failure is named: "unreachable" (no connection, or a 5xx),
 "timed out", "rate limited" (429, or a 400 or 403 the site marks as a spent
 limit or quota), "key refused" (401, any other 403, or a 400 the site marks
-as a bad key), "not found" (404, or an empty answer) or "unusable answer"
+as a bad key), "not found" (404, an empty answer, or a 4xx the site marks as a thing that is not there
+or not public, such as FxTwitter's 401 for a protected post) or "unusable answer"
 (anything else, a redirect included). On success the answer is written
 through `writeFetched` as a fetch's is: its title (the title rules are not
 applied, and `applyTitleRules` skips links with a `site`), a description of

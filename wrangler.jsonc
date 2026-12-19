@@ -73,6 +73,7 @@
     "FIRECRAWL_API_URL": "https://api.firecrawl.dev",
     "GITHUB_API_URL": "https://api.github.com",
     "YOUTUBE_API_URL": "https://www.googleapis.com/youtube/v3",
+    "X_API_URL": "https://api.fxtwitter.com",
   },
   "observability": { "enabled": true },
   // Workers Builds runs `wrangler preview` for branches other than main, and
@@ -90,6 +91,8 @@
       "FIRECRAWL_API_URL": "https://api.firecrawl.dev",
       "GITHUB_API_URL": "https://api.github.com",
       "YOUTUBE_API_URL": "https://www.googleapis.com/youtube/v3",
+      "X_API_URL": "https://api.fxtwitter.com",
+      "X_API_URL": "https://api.fxtwitter.com",
     },
   },
 }

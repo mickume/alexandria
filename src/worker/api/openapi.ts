@@ -92,8 +92,8 @@ export const Link = z.strictObject({
   updated_at: z.string().describe('When the link last changed in any way'),
   site: z
     .strictObject({
-      retriever: z.enum(['github', 'youtube']),
-      kind: z.enum(['repository', 'issue', 'pull_request', 'video']),
+      retriever: z.enum(['github', 'youtube', 'x']),
+      kind: z.enum(['repository', 'issue', 'pull_request', 'video', 'post', 'article']),
       retrieved_at: z.string().describe('When the link was last retrieved through the site’s API'),
       facts: z
         .array(

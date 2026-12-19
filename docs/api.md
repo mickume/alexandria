@@ -173,15 +173,17 @@ asked for is being taken (it reads null once it is 15 minutes old, so that a
 snapshot lost on the way never keeps a page waiting), and `snapshot_error`
 says why the last one asked for failed, until another is asked for.
 
-For a GitHub repository, issue or pull request, and for a YouTube video when
-the deployment has a YouTube key, a fetch asks the site's API instead of
-fetching the page (see [Retrievers](configuration.md#retrievers)). The link
-then stores the site's own title ("repo: description", "Title ·
-owner/repo#123", the video's title), a `description` of at most 300
+For a GitHub repository, issue or pull request, for a YouTube video when
+the deployment has a YouTube key, and for a post on X, a fetch asks an API
+instead of fetching the page (see [Retrievers](configuration.md#retrievers)).
+The link then stores the site's own title ("repo: description", "Title ·
+owner/repo#123", the video's title, "Name (@handle): the post's first 100
+characters…" or an X Article's title), a `description` of at most 300
 characters, the thing's canonical address as `final_url`, 200 as
 `http_status`, the text that search, Ask and enrichment read (the README, the
-issue's body, the video's description), the note "retrieved through the
-GitHub API" (or "… the YouTube API"), and `site`:
+issue's body, the video's description, the post's text with the text of the
+post it quotes, the article's body), the note "retrieved through the GitHub
+API" (or "… the YouTube API", "… the FxTwitter API"), and `site`:
 
 ```json
 {
@@ -196,14 +198,16 @@ GitHub API" (or "… the YouTube API"), and `site`:
 }
 ```
 
-`retriever` is `github` or `youtube`; `kind` is `repository`, `issue`,
-`pull_request` or `video`; `retrieved_at` is the last successful retrieval;
+`retriever` is `github`, `youtube` or `x`; `kind` is `repository`, `issue`,
+`pull_request`, `video`, `post` or `article` (an X Article); `retrieved_at` is the last successful retrieval;
 `facts` lists the site's details in order, each `value` as it is shown, and
 `card` marks the (at most 3) the card shows. A repository's facts are Stars,
 Language, Archived (only when it is), Owner, Topics, License and Last push; an
 issue's or pull request's State ("open issue", "merged pull request", …),
 Comments, Author and Opened; a video's Channel, Duration, Published and
-Thumbnail (an address). A fact the API does not give is left out. `site` is
+Thumbnail (an address); a post's or article's Likes, Replies, Posted, Author
+("Name (@handle)"), Reposts, Views, Reply to, Quoting and Media ("2 photos, 1
+video"). A fact the API does not give is left out. `site` is
 null for a link no retriever has retrieved. When the API cannot answer, the
 page is fetched as for any other link, `site` keeps what an earlier
 retrieval stored, and the fetch's history event says why (see below).
@@ -355,7 +359,8 @@ The link's uses, fetch attempts and snapshots, newest first:
 `{"kind": "fetch" | "snapshot", "at", "outcome": "ok" | "failed", "http_status": <number or null>, "reason": <string or null>}`.
 Query: `limit` (1 to 100, default 100), `cursor`. A successful fetch has a
 reason only when its site's API could not answer and the page was fetched
-instead ("GitHub API: rate limited; fetched as the page", the failure being
+instead ("GitHub API: rate limited; fetched as the page", or "FxTwitter API:
+…" for X, the failure being
 one of "unreachable", "timed out", "rate limited", "key refused", "not found"
 and "unusable answer"), or when a repository's README could not be read
 ("GitHub API: README could not be read").

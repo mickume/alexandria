@@ -114,6 +114,15 @@ describe('which retriever claims an address', () => {
     ['https://www.youtube.com/@channel', null, null],
     ['https://www.youtube.com/watch?v=short', null, null],
     ['https://www.youtube.com/playlist?list=PL123', null, null],
+    ['https://x.com/ada/status/1234567890123456789', 'x', undefined],
+    ['https://twitter.com/ada/status/1234567890123456789/photo/1', 'x', undefined],
+    ['https://mobile.twitter.com/ada/statuses/1234567890123456789', 'x', undefined],
+    ['https://www.x.com/i/status/1234567890123456789', 'x', undefined],
+    ['https://x.com/i/web/status/1234567890123456789', 'x', undefined],
+    ['https://x.com/ada', null, null],
+    ['https://x.com/ada/status/not-a-number', null, null],
+    ['https://x.com/i/article/1234567890123456789', null, null],
+    ['https://x.com/home', null, null],
     ['https://example.com/acme/widget', null, null],
   ])('%s is claimed by %s', (url, retriever, kind) => {
     const found = findRetriever({ ...env, YOUTUBE_API_KEY: 'key' }, url);
@@ -121,6 +130,10 @@ describe('which retriever claims an address', () => {
     if (kind !== undefined) {
       expect((found?.claim as { kind?: string } | undefined)?.kind ?? null).toBe(kind);
     }
+  });
+
+  it('claims no X address when X_API_URL is empty', () => {
+    expect(findRetriever({ ...env, X_API_URL: '' }, 'https://x.com/ada/status/1')).toBe(null);
   });
 
   it('claims no YouTube address without a YouTube key', () => {
@@ -486,6 +499,191 @@ describe('retrieving a YouTube video', () => {
     const { link, event } = await stored(user, id);
     expect(link.title).toBe('A video');
     expect(event?.reason).toBe(`YouTube API: ${failure}; fetched as the page`);
+  });
+});
+
+describe('retrieving an X post', () => {
+  const X_API = 'https://api.fxtwitter.com';
+  const POST = '1234567890123456789';
+
+  /** Answers FxTwitter's API with `answer`, whatever is asked. */
+  function fakeX(answer: Answer): void {
+    onOutbound(X_API, () => (typeof answer === 'function' ? answer() : answer.clone()));
+  }
+
+  const AUTHOR = { screen_name: 'ada', name: 'Ada Lovelace' };
+
+  /** A post as FxTwitter's v2 API answers it, with `over` laid over it. */
+  function postAnswer(over: Record<string, unknown> = {}) {
+    return Response.json({
+      code: 200,
+      status: {
+        type: 'status',
+        id: POST,
+        url: `https://x.com/ada/status/${POST}`,
+        text: 'The Analytical Engine weaves algebraic patterns\njust as the Jacquard loom weaves flowers and leaves, we may say most aptly.',
+        created_at: 'Thu Oct 01 12:00:00 +0000 2026',
+        created_timestamp: 1_790_856_000,
+        likes: 12_345,
+        reposts: 1,
+        replies: 42,
+        views: 1_234_567,
+        lang: 'en',
+        author: AUTHOR,
+        replying_to: null,
+        media: {},
+        ...over,
+      },
+      thread: null,
+      author: AUTHOR,
+    });
+  }
+
+  it('stores a post as FxTwitter describes it, with its text as text', async () => {
+    fakeX(postAnswer());
+    const user = await signIn();
+    const { id } = await addAndFetch(user, `https://twitter.com/ada/status/${POST}?s=20`);
+    const { link, text, event } = await stored(user, id);
+    expect(link).toMatchObject({
+      state: 'active',
+      title:
+        'Ada Lovelace (@ada): The Analytical Engine weaves algebraic patterns just as the Jacquard loom weaves flowers and…',
+      description:
+        'The Analytical Engine weaves algebraic patterns just as the Jacquard loom weaves flowers and leaves, we may say most aptly.',
+      final_url: `https://x.com/ada/status/${POST}`,
+      favicon_url: 'https://x.com/favicon.ico',
+      language: 'en',
+      notes: ['retrieved through the FxTwitter API'],
+    });
+    expect(link.site).toMatchObject({ retriever: 'x', kind: 'post' });
+    expect(link.site.facts).toEqual([
+      { key: 'likes', label: 'Likes', value: '12.3k likes', card: true },
+      { key: 'replies', label: 'Replies', value: '42 replies', card: true },
+      { key: 'posted', label: 'Posted', value: '2026-10-01', card: true },
+      { key: 'author', label: 'Author', value: 'Ada Lovelace (@ada)', card: false },
+      { key: 'reposts', label: 'Reposts', value: '1 repost', card: false },
+      { key: 'views', label: 'Views', value: '1.2M views', card: false },
+    ]);
+    expect(text).toBe(
+      'The Analytical Engine weaves algebraic patterns\njust as the Jacquard loom weaves flowers and leaves, we may say most aptly.',
+    );
+    expect(event).toEqual({ outcome: 'ok', http_status: 200, reason: null });
+    expect(outboundRequests.map((r) => r.url)).toEqual([`${X_API}/2/status/${POST}`]);
+  });
+
+  it('stores a reply that quotes a post, with media, and the quoted text as text', async () => {
+    fakeX(
+      postAnswer({
+        text: 'Exactly this.',
+        lang: 'qme',
+        replying_to: { screen_name: 'charles', status: '1' },
+        quote: {
+          type: 'status',
+          text: 'The engine has no pretensions to originate anything.',
+          author: { screen_name: 'charles', name: 'Charles Babbage' },
+        },
+        media: { all: [{ type: 'photo' }, { type: 'photo' }, { type: 'video' }] },
+      }),
+    );
+    const user = await signIn();
+    const { id } = await addAndFetch(user, `https://x.com/i/status/${POST}`);
+    const { link, text } = await stored(user, id);
+    expect(link.title).toBe('Ada Lovelace (@ada): Exactly this.');
+    expect(link.language).toBe(null);
+    expect(text).toBe(
+      'Exactly this.\n\nQuoting Charles Babbage (@charles):\nThe engine has no pretensions to originate anything.',
+    );
+    expect(link.site.facts.filter((f: { card: boolean }) => !f.card).slice(3)).toEqual([
+      { key: 'reply_to', label: 'Reply to', value: '@charles', card: false },
+      { key: 'quoting', label: 'Quoting', value: '@charles', card: false },
+      { key: 'media', label: 'Media', value: '2 photos, 1 video', card: false },
+    ]);
+  });
+
+  it('names a post without text by its author', async () => {
+    fakeX(postAnswer({ text: '', media: { photos: [{ type: 'photo' }] } }));
+    const user = await signIn();
+    const { id } = await addAndFetch(user, `https://x.com/ada/status/${POST}`);
+    const { link, text } = await stored(user, id);
+    expect(link.title).toBe('Ada Lovelace (@ada) on X');
+    expect(link.description).toBe(null);
+    expect(text).toBe(null);
+  });
+
+  it('stores an X Article by its title, with its body as text', async () => {
+    fakeX(
+      postAnswer({
+        text: `https://x.com/i/article/987`,
+        article: {
+          id: '987',
+          title: 'Notes on the Analytical Engine',
+          preview_text: 'A translation, with notes.',
+          content: {
+            blocks: [
+              { type: 'header-one', text: 'Note A' },
+              { type: 'unstyled', text: 'The engine is not merely a calculator.' },
+              { type: 'atomic', text: ' ' },
+              { type: 'unstyled', text: 'It might compose music.' },
+            ],
+          },
+        },
+      }),
+    );
+    const user = await signIn();
+    const { id } = await addAndFetch(user, `https://x.com/ada/status/${POST}`);
+    const { link, text } = await stored(user, id);
+    expect(link.title).toBe('Notes on the Analytical Engine');
+    expect(link.description).toBe('A translation, with notes.');
+    expect(link.site.kind).toBe('article');
+    expect(text).toBe(
+      'Notes on the Analytical Engine\n\nNote A\n\nThe engine is not merely a calculator.\n\nIt might compose music.',
+    );
+  });
+
+  it.each([
+    {
+      label: 'a deleted post',
+      answer: Response.json(
+        { code: 404, status: { type: 'tombstone', reason: 'deleted' }, thread: null, author: null },
+        { status: 404 },
+      ),
+      failure: 'not found',
+    },
+    {
+      label: 'a protected post',
+      answer: Response.json(
+        { code: 401, status: { type: 'tombstone', reason: 'private' }, thread: null, author: null },
+        { status: 401 },
+      ),
+      failure: 'not found',
+    },
+    {
+      label: 'a tombstone answered with 200',
+      answer: Response.json({ code: 200, status: { type: 'tombstone' } }),
+      failure: 'not found',
+    },
+    {
+      label: 'a post without an author',
+      answer: Response.json({ code: 200, status: { type: 'status', text: 'Hi' } }),
+      failure: 'unusable answer',
+    },
+    {
+      label: 'a spent limit',
+      answer: new Response('slow down', { status: 429 }),
+      failure: 'rate limited',
+    },
+  ])('fetches the page instead after $label', async ({ answer, failure }) => {
+    fakeX(answer);
+    new FakeOrigin().page(
+      `https://x.com/ada/status/${POST}`,
+      '<!doctype html><html><head><title>Ada on X</title></head><body></body></html>',
+    );
+    const user = await signIn();
+    const { id } = await addAndFetch(user, `https://x.com/ada/status/${POST}`);
+    const { link, event } = await stored(user, id);
+    expect(link.title).toBe('Ada on X');
+    expect(link.site).toBe(null);
+    expect(event?.reason).toBe(`FxTwitter API: ${failure}; fetched as the page`);
   });
 });
 

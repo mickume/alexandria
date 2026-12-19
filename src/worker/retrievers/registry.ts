@@ -7,9 +7,10 @@ import type { Env } from '../env';
 import { github } from './github';
 import type { Retriever, RetrieveResult } from './retriever';
 import { youtube } from './youtube';
+import { x } from './x';
 
 /** Every retriever, in the order they are asked. */
-export const RETRIEVERS: Retriever[] = [github as Retriever, youtube as Retriever];
+export const RETRIEVERS: Retriever[] = [github as Retriever, youtube as Retriever, x as Retriever];
 
 /** A retriever's claim on an address, ready to retrieve. */
 export interface Found {

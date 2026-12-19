@@ -48,6 +48,26 @@ Whether a 400 answer means the key was refused (401 and any other 403 always do)
 
 `boolean`
 
+##### notFound()?
+
+> `optional` **notFound**(`status`, `body`): `boolean`
+
+Whether a 4xx answer means the thing is not there, or not public (404 always does).
+
+###### Parameters
+
+###### status
+
+`number`
+
+###### body
+
+`string`
+
+###### Returns
+
+`boolean`
+
 ##### rateLimited()?
 
 > `optional` **rateLimited**(`status`, `headers`, `body`): `boolean`

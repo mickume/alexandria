@@ -306,6 +306,12 @@ Snapshots: each link's article with its images, or its PDF.
 
 The Vectorize index holding the embeddings of every user's passages, one namespace per user.
 
+##### X\_API\_URL
+
+> **X\_API\_URL**: `string`
+
+The FxTwitter API's base URL, for X posts; empty, X's pages are fetched as pages.
+
 ##### YOUTUBE\_API\_KEY?
 
 > `optional` **YOUTUBE\_API\_KEY?**: `string`

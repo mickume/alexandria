@@ -119,6 +119,7 @@
 - [worker/retrievers/github](worker/retrievers/github.md)
 - [worker/retrievers/registry](worker/retrievers/registry.md)
 - [worker/retrievers/retriever](worker/retrievers/retriever.md)
+- [worker/retrievers/x](worker/retrievers/x.md)
 - [worker/retrievers/youtube](worker/retrievers/youtube.md)
 - [worker/search/hybrid](worker/search/hybrid.md)
 - [worker/search/query](worker/search/query.md)
