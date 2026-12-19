@@ -64,6 +64,22 @@ describe('the detail page’s similar links', () => {
     expect(within(list).getByText('82% similar')).toBeTruthy();
     const history = screen.getByRole('list', { name: 'History' });
     expect(list.compareDocumentPosition(history) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.queryByText(/only loosely similar/)).toBe(null);
+  });
+
+  it('says so above links that are only loosely similar', async () => {
+    const near = makeLink({ id: 'near', title: 'Somewhat near', host: 'near.example' });
+    renderPage(
+      '/links/abc',
+      page({ status: 200, body: { items: [{ ...near, score: 0.6412 }], loose: true } }),
+    );
+    const list = await screen.findByRole('list', { name: 'Similar links' });
+    expect(within(list).getByText('64% similar')).toBeTruthy();
+    const notice = screen.getByRole('status');
+    expect(notice.textContent).toBe(
+      'Nothing in your library is closely similar to this link; these links are only loosely similar.',
+    );
+    expect(notice.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it.each([

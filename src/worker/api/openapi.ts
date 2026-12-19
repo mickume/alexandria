@@ -1449,8 +1449,15 @@ export const operations: Operation[] = [
     responses: {
       200: {
         description:
-          'At most five links whose metadata scores at least 0.7 against the link’s, expired links left out; none when the link is not indexed yet or nothing is near it',
-        schema: z.strictObject({ items: z.array(Link.extend({ score: z.number() })) }),
+          'At most five links whose metadata scores at least 0.7 against the link’s, or, when none does, at least 0.6 (loose), expired links left out; none when the link is not indexed yet or nothing is near it',
+        schema: z.strictObject({
+          items: z.array(Link.extend({ score: z.number() })),
+          loose: z
+            .boolean()
+            .describe(
+              'True when no link scored 0.7 and the items are only loosely related (0.6 or more)',
+            ),
+        }),
       },
       503: error('search_unavailable: Workers AI or Vectorize failed or took over 5 seconds'),
     },
