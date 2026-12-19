@@ -60,6 +60,8 @@ export interface Env {
   YOUTUBE_API_URL: string;
   /** A YouTube Data API key; unset, YouTube's pages are fetched as pages. */
   YOUTUBE_API_KEY?: string;
+  /** The FxTwitter API's base URL, for X posts; empty, X's pages are fetched as pages. */
+  X_API_URL: string;
 }
 
 /** A request to index one link by meaning. */

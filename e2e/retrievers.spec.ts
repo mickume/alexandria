@@ -54,6 +54,26 @@ test.describe('retrieving links through their sites’ APIs', () => {
     await expect(section.locator('img')).toBeVisible();
   });
 
+  test('an X post is stored as FxTwitter describes it, its text searchable', async ({ page }) => {
+    await signIn(page);
+    const title =
+      'Ada Lovelace (@ada): The Analytical Engine weaves algebraic patterns as the jacquard loom weaves flowers.';
+    const { id, card } = await addAndWait(
+      page,
+      'https://twitter.com/ada/status/1234567890123456789',
+      title,
+    );
+    await expect(card.getByText('12.3k likes')).toBeVisible();
+    await expect(card.getByText('42 replies')).toBeVisible();
+
+    await page.goto(`/links/${id}`);
+    const section = page.getByRole('region', { name: 'From X' });
+    await expect(section.getByText('67 reposts')).toBeVisible();
+
+    await page.goto('/search?q=jacquard');
+    await expect(page.getByRole('link', { name: title })).toBeVisible();
+  });
+
   test('a repository is fetched as a page when GitHub’s API is down, and says why', async ({
     page,
   }) => {

@@ -6,10 +6,10 @@
 import type { Env } from '../env';
 
 /** The retrievers there are, by name. */
-export type RetrieverName = 'github' | 'youtube';
+export type RetrieverName = 'github' | 'youtube' | 'x';
 
 /** What a retrieved link is. */
-export type SiteKind = 'repository' | 'issue' | 'pull_request' | 'video';
+export type SiteKind = 'repository' | 'issue' | 'pull_request' | 'video' | 'post' | 'article';
 
 /** One site-specific detail of a link, as it is shown. */
 export interface Fact {

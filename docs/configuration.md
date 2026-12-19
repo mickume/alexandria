@@ -27,6 +27,7 @@ local development. Without `ALLOWED_EMAILS` and `GOOGLE_CLIENT_ID` (and the secr
 | `FIRECRAWL_API_URL` | `wrangler.jsonc` | Firecrawl's API base URL, `https://api.firecrawl.dev`, used for pages behind a bot check when the deployment has `FIRECRAWL_API_KEY`; changed only for tests. |
 | `GITHUB_API_URL` | `wrangler.jsonc` | The GitHub REST API's base URL, `https://api.github.com`, which the GitHub retriever asks (see [Retrievers](#retrievers)); changed only for tests. |
 | `YOUTUBE_API_URL` | `wrangler.jsonc` | The YouTube Data API's base URL, `https://www.googleapis.com/youtube/v3`, which the YouTube retriever asks; changed only for tests. |
+| `X_API_URL` | `wrangler.jsonc` | FxTwitter's API base URL, `https://api.fxtwitter.com`, which the X retriever asks for posts on X (see [ADR 14](adr/14-retrieve-x-posts-through-fxtwitter.md)). Point it at a self-hosted FxEmbed to keep post ids off the public instance; set it empty to turn the X retriever off, so that X's pages are fetched as pages. |
 | `MEANING_FAKE_URL` | end-to-end tests only | When set, embeddings and the vector index are served by the fake at this URL (`e2e/fake-meaning.ts`) instead of the `AI` and `VECTORIZE` bindings. Never set in a deployment. |
 
 ## Secrets
@@ -163,8 +164,12 @@ with the Worker:
 | --------- | ------------------- | --- | ----- |
 | `github` | `github.com/{owner}/{repo}`, `…/issues/{n}`, `…/pull/{n}` (and `www.github.com`) | GitHub REST API (`GITHUB_API_URL`) | nothing; `GITHUB_TOKEN` for its higher limit |
 | `youtube` | `youtube.com/watch?v={id}`, `/shorts/{id}`, `/live/{id}`, `/embed/{id}` (and `www.`, `m.`, `music.`), `youtu.be/{id}` | YouTube Data API v3 (`YOUTUBE_API_URL`) | `YOUTUBE_API_KEY`; off without it |
+| `x` | `x.com/{handle}/status/{id}` (with anything after the id, such as `/photo/1`), `/i/status/{id}`, `/i/web/status/{id}`, `…/statuses/{id}` (and `www.`, `mobile.`, and the same on `twitter.com`) | FxTwitter API v2, `GET /2/status/{id}` (`X_API_URL`) | nothing; off when `X_API_URL` is empty |
 
-Neither key is checked when it is set: a key the API refuses shows only as
+FxTwitter is a third party, not X: it reads X for its callers, needs no key,
+and promises nothing; when it fails, X's page is fetched (which, built by
+script, gives little more than a title). A protected, deleted or suspended
+post reads as "not found". Neither key is checked when it is set: a key the API refuses shows only as
 the reason "GitHub API: key refused; fetched as the page" (or YouTube's) in
 the history of each link it affected. When a retriever is first deployed, or
 its key is set, the every-minute run retrieves the links already stored that
@@ -254,9 +259,9 @@ named `FAKE_GOOGLE_NAME` (default `Ada Owner`).
 `e2e/fake-ai.ts` stands in for Anthropic and OpenRouter; `wrangler dev` runs
 with `AI_PROVIDER=anthropic` and the `AI_API_KEY` it accepts.
 
-`e2e/fake-origin.ts` also fakes GitHub's and YouTube's APIs: the Worker is
-given `GITHUB_API_URL` and `YOUTUBE_API_URL` pointing at it, and a
-`YOUTUBE_API_KEY`.
+`e2e/fake-origin.ts` also fakes GitHub's, YouTube's and FxTwitter's APIs: the
+Worker is given `GITHUB_API_URL`, `YOUTUBE_API_URL` and `X_API_URL` pointing
+at it, and a `YOUTUBE_API_KEY`.
 
 `e2e/fake-meaning.ts` stands in for Workers AI and Vectorize (the Worker is
 given its address as `MEANING_FAKE_URL`), and `wrangler dev` runs with

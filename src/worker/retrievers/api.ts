@@ -31,6 +31,8 @@ export interface ApiRules {
   rateLimited?(status: number, headers: Headers, body: string): boolean;
   /** Whether a 400 answer means the key was refused (401 and any other 403 always do). */
   keyRefused?(status: number, body: string): boolean;
+  /** Whether a 4xx answer means the thing is not there, or not public (404 always does). */
+  notFound?(status: number, body: string): boolean;
 }
 
 export type ApiResult = { ok: true; answer: ApiAnswer } | { ok: false; failure: RetrieverFailure };
@@ -44,6 +46,7 @@ function failureOf(
 ): RetrieverFailure {
   if (status >= 500) return 'unreachable';
   if (status === 429) return 'rate limited';
+  if (rules.notFound?.(status, body)) return 'not found';
   if ((status === 400 || status === 403) && rules.rateLimited?.(status, headers, body)) {
     return 'rate limited';
   }

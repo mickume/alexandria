@@ -105,17 +105,21 @@ workspaces and the actions on the right: **Refresh**, **Check now**, **Pin** or
 **Unpin**, **Add to workspace** (and × to take it out of one), and **Delete**,
 which asks first and then goes back to the stream.
 
-## GitHub and YouTube links
+## GitHub, YouTube and X links
 
-A GitHub repository, issue or pull request, and a YouTube video, is read
-through its site's API rather than from its page: the link keeps the site's
-own title, description and text (a repository's README, an issue's body, a
-video's description, all searchable and read by Ask), and its card shows up to
-three of the site's facts, such as a repository's ★ stars and language or a
-video's channel and duration. The detail page lists them all under "From
-GitHub" or "From YouTube". When the API cannot answer, the page is fetched as
-any other, and the link's history says why. The deployment's `GITHUB_TOKEN`
-raises GitHub's limit, and `YOUTUBE_API_KEY` turns the YouTube retriever on
+A GitHub repository, issue or pull request, a YouTube video, and a post on X
+(x.com or twitter.com), is read through an API rather than from its page: the
+link keeps the site's own title, description and text (a repository's README,
+an issue's body, a video's description, a post's whole text or an X Article's
+body, all searchable and read by Ask), and its card shows up to three of the
+site's facts, such as a repository's ★ stars and language, a video's channel
+and duration, or a post's likes, replies and date. The detail page lists them
+all under "From GitHub", "From YouTube" or "From X". X posts are read through
+FxTwitter's free API, a third party that reads X for Alexandria, since X's
+own API is paid and its pages are built by script. When the API cannot
+answer, the page is fetched as any other, and the link's history says why.
+The deployment's `GITHUB_TOKEN` raises GitHub's limit, `YOUTUBE_API_KEY` turns
+the YouTube retriever on, and an empty `X_API_URL` turns the X retriever off
 (see [Retrievers](docs/configuration.md#retrievers)). Links already in the
 library are read again through the API once, in the background.
 

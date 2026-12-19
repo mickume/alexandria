@@ -62,7 +62,8 @@ export default defineConfig({
           ` --var AI_API_KEY:sk-ant-test-1234` +
           ` --var GITHUB_API_URL:http://localhost:${FAKE_ORIGIN_PORT}/__github` +
           ` --var YOUTUBE_API_URL:http://localhost:${FAKE_ORIGIN_PORT}/__youtube` +
-          ` --var YOUTUBE_API_KEY:e2e-youtube-key`,
+          ` --var YOUTUBE_API_KEY:e2e-youtube-key` +
+          ` --var X_API_URL:http://localhost:${FAKE_ORIGIN_PORT}/__x`,
       ].join(' && '),
       url: `http://localhost:${PORT}/signin`,
       timeout: 180_000,

@@ -202,7 +202,7 @@ Why a retriever could not answer, as the link's history names it.
 
 ### RetrieverName
 
-> **RetrieverName** = `"github"` \| `"youtube"`
+> **RetrieverName** = `"github"` \| `"youtube"` \| `"x"`
 
 The retrievers there are, by name.
 
@@ -210,7 +210,7 @@ The retrievers there are, by name.
 
 ### SiteKind
 
-> **SiteKind** = `"repository"` \| `"issue"` \| `"pull_request"` \| `"video"`
+> **SiteKind** = `"repository"` \| `"issue"` \| `"pull_request"` \| `"video"` \| `"post"` \| `"article"`
 
 What a retrieved link is.
 
