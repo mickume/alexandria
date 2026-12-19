@@ -1843,9 +1843,9 @@ Every pinned link, in pin order.
 
 ##### related
 
-> **related**: (`id`) => `Promise`\<\{ `items`: ([`Link`](#link-1) & `object`)[]; \}\>
+> **related**: (`id`) => `Promise`\<\{ `items`: ([`Link`](#link-1) & `object`)[]; `loose`: `boolean`; \}\>
 
-The other links nearest in meaning to the link, best first.
+The other links nearest in meaning to the link, best first; loose when none is close.
 
 ###### Parameters
 
@@ -1855,7 +1855,7 @@ The other links nearest in meaning to the link, best first.
 
 ###### Returns
 
-`Promise`\<\{ `items`: ([`Link`](#link-1) & `object`)[]; \}\>
+`Promise`\<\{ `items`: ([`Link`](#link-1) & `object`)[]; `loose`: `boolean`; \}\>
 
 ##### remove
 

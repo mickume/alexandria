@@ -29,6 +29,41 @@ describe('GET /api/v1/links/{id}/related', () => {
     expect(r.json.items.map((i: { id: string }) => i.id)).toEqual([queues]);
     expect(r.json.items[0]).toMatchObject({ title: ARTICLES.queues.title, state: 'active' });
     expect(r.json.items[0].score).toBeGreaterThanOrEqual(0.7);
+    expect(r.json.loose).toBe(false);
+  });
+
+  // The fake embedder scores two titles sharing two of the three word groups each mentions at 2/3.
+  const garden = {
+    url: 'https://example.com/garden-alarms',
+    title: 'Durable Object alarms in the garden',
+  };
+  const bread = {
+    url: 'https://example.com/scheduled-bread',
+    title: 'Cloudflare Workers schedule bread',
+  };
+
+  it('falls back to loosely related links, marked loose, when none reaches the threshold', async () => {
+    const user = await signIn();
+    const [link, near] = await indexed(user, [garden, bread, ARTICLES.tomatoes]);
+
+    const r = await related(user, link!);
+
+    expect(r.status).toBe(200);
+    expect(r.json.items.map((i: { id: string }) => i.id)).toEqual([near]);
+    expect(r.json.items[0].score).toBeGreaterThanOrEqual(0.6);
+    expect(r.json.items[0].score).toBeLessThan(0.7);
+    expect(r.json.loose).toBe(true);
+  });
+
+  it('leaves the loosely related links out when one reaches the threshold', async () => {
+    const user = await signIn();
+    // Against the garden link, the alarms article scores 2/√6 (about 0.82) and bread 2/3.
+    const [link, alarms] = await indexed(user, [garden, ARTICLES.alarms, bread]);
+
+    const r = await related(user, link!);
+
+    expect(r.json.items.map((i: { id: string }) => i.id)).toEqual([alarms]);
+    expect(r.json.loose).toBe(false);
   });
 
   it.each([
@@ -50,23 +85,6 @@ describe('GET /api/v1/links/{id}/related', () => {
           { ...ARTICLES.tomatoes, text: ARTICLES.alarms.text },
         ]);
         return alarms!;
-      },
-    },
-    {
-      label: 'a link whose metadata is near in meaning but below the related threshold',
-      seed: async (user: TestUser) => {
-        // Shares two word groups of the three each mentions: a similarity of 2/3.
-        const [link] = await indexed(user, [
-          {
-            url: 'https://example.com/garden-alarms',
-            title: 'Durable Object alarms in the garden',
-          },
-          {
-            url: 'https://example.com/scheduled-bread',
-            title: 'Cloudflare Workers schedule bread',
-          },
-        ]);
-        return link!;
       },
     },
     {
@@ -92,6 +110,7 @@ describe('GET /api/v1/links/{id}/related', () => {
     const r = await related(user, id);
     expect(r.status).toBe(200);
     expect(r.json.items).toEqual([]);
+    expect(r.json.loose).toBe(false);
   });
 
   it('answers 404 for a link that is not the user’s, and 503 when the index fails', async () => {

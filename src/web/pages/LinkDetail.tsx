@@ -109,20 +109,20 @@ function Facts({ link }: { link: Link }) {
 
 /**
  * The links nearest in meaning to this one ("similar links"), each with its
- * likeness and opening its own detail page. The section is always there: it
- * says so while they load, when there are none, and when they cannot be worked
- * out.
+ * likeness and opening its own detail page, under a notice when none is close
+ * and they are only loosely similar. The section is always there: it says so
+ * while they load, when there are none, and when they cannot be worked out.
  */
 function RelatedLinks({ id }: { id: string }) {
-  const [related, setRelated] = useState<(Link & { score: number })[] | 'loading' | 'failed'>(
-    'loading',
-  );
+  const [related, setRelated] = useState<
+    { items: (Link & { score: number })[]; loose: boolean } | 'loading' | 'failed'
+  >('loading');
 
   useEffect(() => {
     let live = true;
     links
       .related(id)
-      .then((r) => live && setRelated(r.items))
+      .then((r) => live && setRelated({ items: r.items, loose: r.loose === true }))
       .catch(() => live && setRelated('failed'));
     return () => {
       live = false;
@@ -138,18 +138,26 @@ function RelatedLinks({ id }: { id: string }) {
           <p className="muted">Looking for similar links…</p>
         ) : related === 'failed' ? (
           <p className="muted">Similar links can’t be worked out right now.</p>
-        ) : related.length === 0 ? (
+        ) : related.items.length === 0 ? (
           <p className="muted">Nothing in your library is near this link yet.</p>
         ) : (
-          <ul className="related-links" aria-label="Similar links">
-            {related.map((r) => (
-              <li key={r.id}>
-                <PageLink to={`/links/${r.id}`}>{r.title}</PageLink>
-                <span className="muted">{r.host}</span>
-                <span className="muted">{Math.round(r.score * 100)}% similar</span>
-              </li>
-            ))}
-          </ul>
+          <>
+            {related.loose && (
+              <p className="notice" role="status">
+                Nothing in your library is closely similar to this link; these links are only
+                loosely similar.
+              </p>
+            )}
+            <ul className="related-links" aria-label="Similar links">
+              {related.items.map((r) => (
+                <li key={r.id}>
+                  <PageLink to={`/links/${r.id}`}>{r.title}</PageLink>
+                  <span className="muted">{r.host}</span>
+                  <span className="muted">{Math.round(r.score * 100)}% similar</span>
+                </li>
+              ))}
+            </ul>
+          </>
         )}
       </section>
     </>

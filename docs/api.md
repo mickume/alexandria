@@ -983,15 +983,18 @@ links.
 
 ```json
 {
-  "items": [{ "id": "…", "title": "Cloudflare Queues explained", "…": "…", "score": 0.7071 }]
+  "items": [{ "id": "…", "title": "Cloudflare Queues explained", "…": "…", "score": 0.7071 }],
+  "loose": false
 }
 ```
 
 Items are links as `GET /api/v1/links` returns them, each with `score`, the
 similarity of its best passage, 0.7 or more (stricter than the 0.5 of
-passages); best first, at most 5. A link that is not indexed yet, or that
-nothing in the library is near, answers `{"items": []}`, and fewer than 5 is
-usual. A link indexed before related links matched metadata alone is not
+passages); best first, at most 5. When no link reaches 0.7, the links scoring
+0.6 or more are returned instead, with `loose` true: they are only loosely
+related, and the detail page says so above them. A link that is not indexed
+yet, or that nothing in the library is near even loosely, answers
+`{"items": [], "loose": false}`, and fewer than 5 is usual. A link indexed before related links matched metadata alone is not
 returned as related to another until the backfill has indexed it again. The
 request records no use of any link.
 

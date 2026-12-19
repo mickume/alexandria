@@ -3,7 +3,8 @@
 ## Status
 
 Accepted (2026-11-09). Amends [ADR 05](05-index-links-by-meaning-with-vectorize-and-workers-ai.md)
-for related links only.
+for related links only. Amended 2026-12-19: a loose fallback at 0.6 when no
+link reaches 0.7.
 
 ## Context
 
@@ -39,6 +40,14 @@ ADR 05, 0.5. In a real library most of the five links shown were unrelated
   link's score is in the API answer, so it can be tuned once the library is
   re-indexed. Fewer than five related links, or none, is
   the expected answer when nothing is related.
+- **A loose fallback (amended 2026-12-19).** In practice 0.7 left most links
+  with no related links at all. Rather than lower it for every link, which
+  would bring back the lists of unrelated links that 0.5 gave, the query is
+  made at 0.6 (`LOOSE_SIMILARITY_THRESHOLD`, the top of the band in which
+  bge-m3 scores unrelated texts): the links at 0.7 or more are returned when
+  there are any, and otherwise the links at 0.6 or more, marked `loose` in the
+  answer, under a notice on the detail page that they are only loosely
+  similar. One query serves both thresholds.
 - **Search by meaning, passages and asking are unchanged**: they still match
   every passage, at 0.5.
 - **The metadata index on `kind`** is created by `scripts/provision.sh` before

@@ -137,9 +137,9 @@ export const links = {
   get: (id: string) => request<Link>('GET', `/links/${encodeURIComponent(id)}`),
   history: (id: string) =>
     request<Page<LinkEvent>>('GET', `/links/${encodeURIComponent(id)}/history`),
-  /** The other links nearest in meaning to the link, best first. */
+  /** The other links nearest in meaning to the link, best first; loose when none is close. */
   related: (id: string) =>
-    request<{ items: (Link & { score: number })[] }>(
+    request<{ items: (Link & { score: number })[]; loose: boolean }>(
       'GET',
       `/links/${encodeURIComponent(id)}/related`,
     ),
