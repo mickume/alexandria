@@ -201,10 +201,20 @@ claude mcp add --transport http alexandria https://<your-site>/mcp \
 VS Code, Codex), checking the connection, the tools, and an example prompt
 that tells an agent what Alexandria is and how to use it.
 
+## Adding from the share sheet
+
+On an iPad, iPhone or Mac, an Apple Shortcut puts **Add to Alexandria** in the
+share sheet: tap the share icon in Safari (or in any app that shares a link),
+then **Add to Alexandria**, and the page is added as if it had been pasted,
+with a notification saying "Added to Alexandria" or "Already in your library".
+The Shortcut is built once by hand in the Shortcuts app with a personal access
+token; [docs/ios-shortcut.md](docs/ios-shortcut.md) walks through it.
+
 ## Documentation
 
 - [docs/api.md](docs/api.md): the HTTP API
 - [docs/mcp.md](docs/mcp.md): connecting an AI agent through the MCP server
+- [docs/ios-shortcut.md](docs/ios-shortcut.md): adding links from the share sheet with an Apple Shortcut
 - [docs/configuration.md](docs/configuration.md): variables, secrets and bindings
 - [docs/architecture.md](docs/architecture.md): how it is put together
 - [docs/cli.md](docs/cli.md): the maintenance script that rebuilds a library (`npm run rebuild`)
