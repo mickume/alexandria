@@ -9,6 +9,7 @@
 - [web/components/ByMeaning](web/components/ByMeaning.md)
 - [web/components/CheckButton](web/components/CheckButton.md)
 - [web/components/EditableField](web/components/EditableField.md)
+- [web/components/EditButton](web/components/EditButton.md)
 - [web/components/Icon](web/components/Icon.md)
 - [web/components/ImportProgress](web/components/ImportProgress.md)
 - [web/components/LinkCard](web/components/LinkCard.md)
