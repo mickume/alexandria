@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { ApiError, links, type Link } from '../api';
+import { EditButton } from './EditButton';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -75,15 +76,9 @@ export function EditableField({
         <span className="muted">{label}</span>
         {link.edited_fields.includes(field) && <Badge variant="secondary">edited</Badge>}
         {!editing && (
-          <Button
-            type="button"
-            variant="link"
-            className="h-auto p-0 text-xs font-normal text-muted-foreground not-italic hover:text-foreground"
-            onClick={start}
-            aria-label={`Edit ${field}`}
-          >
+          <EditButton onClick={start} aria-label={`Edit ${field}`}>
             Edit
-          </Button>
+          </EditButton>
         )}
       </div>
       {editing ? (

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ApiError } from '../api';
 import { Markdown } from './Markdown';
+import { EditButton } from './EditButton';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
@@ -35,17 +36,14 @@ export function NoteEditor({
     return (
       <div className="note">
         {note ? <Markdown source={note} /> : <p className="muted">No note yet.</p>}
-        <Button
-          type="button"
-          variant="link"
-          className="h-auto p-0 text-xs font-normal text-muted-foreground not-italic hover:text-foreground"
+        <EditButton
           onClick={() => {
             setText(note);
             setEditing(true);
           }}
         >
           Edit note
-        </Button>
+        </EditButton>
       </div>
     );
   }
