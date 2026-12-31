@@ -118,9 +118,9 @@ account and checks the PKCE verifier as Google does.
   are red; the account's deletion sits in a red-bordered box. Light and dark
   follow `prefers-color-scheme`. `components/Icon.tsx` draws the 16 px line icons
   and Alexandria's mark.
-  `components/EditButton`, which starts editing a value in place, is a text link
-  for a mouse and an outlined button with a 44 px tap area where there is a
-  touch screen.
+  `components/EditButton`, which starts editing a value in place, is a
+  small outlined button; it and a card's Copy icon take a tap in 44 px where
+  there is a touch screen.
   `components/LinkCard` shows one link: its title, its site address and
   Open open the site in a new tab, through `/api/v1/links/{id}/open` so the
   visit counts as a use, and the Copy icon after the title puts the link's

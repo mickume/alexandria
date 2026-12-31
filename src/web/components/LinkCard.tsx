@@ -290,13 +290,13 @@ function CopyButton({ link }: { link: Link }) {
     <Button
       type="button"
       variant="ghost"
-      size="icon-xs"
-      className="card-copy"
+      size="icon-sm"
+      className="card-copy relative any-pointer-coarse:after:absolute any-pointer-coarse:after:-inset-1.5"
       aria-label="Copy link"
       title="Copy link"
       onClick={() => void copy()}
     >
-      <Icon name="copy" size={14} />
+      <Icon name="copy" />
     </Button>
   );
 }
