@@ -88,6 +88,8 @@ Two keys, and no others: `/` (outside a text field) puts the cursor in the
 search box, and `Escape` in the box clears it and goes back to the page the
 search started from.
 
+The copy icon after a card's title puts the link's address on the clipboard.
+
 ## Pinned links
 
 **Pin** on a card takes the link out of the stream and onto the **Pinned**

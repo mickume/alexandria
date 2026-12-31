@@ -6,13 +6,14 @@ import {
   type DragEvent,
   type ReactNode,
 } from 'react';
+import { toast } from 'sonner';
 import { Link as PageLink } from '../App';
 import { ApiError, filterQuery, links, openUrl, searchPath, type Link } from '../api';
 import { CardFacts } from './SiteFacts';
 import { StatusButton, type ButtonLook } from './CheckButton';
 import { byName, formatDate, formatWhen } from '../format';
 import { Icon } from './Icon';
-import { WorkspacePicker } from './WorkspacePicker';
+import { WorkspaceMenu } from './WorkspacePicker';
 import { badgeVariants } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -275,6 +276,31 @@ export function SiteLink({
   );
 }
 
+/** Puts the link's own address on the clipboard, and says so in a toast. */
+function CopyButton({ link }: { link: Link }) {
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(link.url);
+      toast('link copied');
+    } catch {
+      toast.error('could not copy the link');
+    }
+  }
+  return (
+    <Button
+      type="button"
+      variant="ghost"
+      size="icon-xs"
+      className="card-copy"
+      aria-label="Copy link"
+      title="Copy link"
+      onClick={() => void copy()}
+    >
+      <Icon name="copy" size={14} />
+    </Button>
+  );
+}
+
 /** The ⋯ button and the menu of the card's less frequent actions behind it. */
 function CardMenu({ children }: { children: ReactNode }) {
   return (
@@ -290,7 +316,14 @@ function CardMenu({ children }: { children: ReactNode }) {
           <Icon name="more" />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">{children}</DropdownMenuContent>
+      {/* No wider than the screen: on a phone a workspace's long name wraps. */}
+      <DropdownMenuContent
+        align="end"
+        collisionPadding={8}
+        className="max-w-(--radix-dropdown-menu-content-available-width)"
+      >
+        {children}
+      </DropdownMenuContent>
     </DropdownMenu>
   );
 }
@@ -482,6 +515,7 @@ export function LinkCard({ link, actions }: { link: Link; actions: CardActions }
           >
             {link.title}
           </SiteLink>
+          <CopyButton link={link} />
         </div>
         <div className="card-actions">
           <SiteLink link={link} className={buttonVariants({ variant: 'ghost', size: 'sm' })}>
@@ -515,31 +549,36 @@ export function LinkCard({ link, actions }: { link: Link; actions: CardActions }
             </Button>
           )}
           <CardMenu>
-            <SnapshotButton link={link} onRequested={actions.onChanged} look="menu" />
-            <DropdownMenuItem asChild>
-              <PageLink to={`/links/${link.id}`}>Details</PageLink>
-            </DropdownMenuItem>
-            <RefreshButton link={link} onRefreshing={actions.onRefreshing} look="menu" />
-            <WorkspacePicker
-              submenu
+            <WorkspaceMenu
               linkId={link.id}
               memberOf={link.workspaces.map((w) => w.id)}
               onAdded={joined}
-            />
-            {actions.onRemoveFromWorkspace && (
-              <DropdownMenuItem onSelect={() => actions.onRemoveFromWorkspace?.(link)}>
-                Remove from workspace
-              </DropdownMenuItem>
-            )}
-            {!archived && actions.onArchive && (
-              <DropdownMenuItem onSelect={() => actions.onArchive?.(link)}>
-                Archive
-              </DropdownMenuItem>
-            )}
-            <DropdownMenuSeparator />
-            <DropdownMenuItem variant="destructive" onSelect={() => actions.onDelete(link)}>
-              Delete
-            </DropdownMenuItem>
+            >
+              {(addToWorkspace) => (
+                <>
+                  <SnapshotButton link={link} onRequested={actions.onChanged} look="menu" />
+                  <DropdownMenuItem asChild>
+                    <PageLink to={`/links/${link.id}`}>Details</PageLink>
+                  </DropdownMenuItem>
+                  <RefreshButton link={link} onRefreshing={actions.onRefreshing} look="menu" />
+                  {addToWorkspace}
+                  {actions.onRemoveFromWorkspace && (
+                    <DropdownMenuItem onSelect={() => actions.onRemoveFromWorkspace?.(link)}>
+                      Remove from workspace
+                    </DropdownMenuItem>
+                  )}
+                  {!archived && actions.onArchive && (
+                    <DropdownMenuItem onSelect={() => actions.onArchive?.(link)}>
+                      Archive
+                    </DropdownMenuItem>
+                  )}
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem variant="destructive" onSelect={() => actions.onDelete(link)}>
+                    Delete
+                  </DropdownMenuItem>
+                </>
+              )}
+            </WorkspaceMenu>
           </CardMenu>
         </div>
       </div>

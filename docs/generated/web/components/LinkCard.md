@@ -162,6 +162,15 @@ Bring an archived link back to the stream.
 
 `void`
 
+## Variables
+
+### workspaceChipClass
+
+> `const` **workspaceChipClass**: `string`
+
+A workspace's chip: tinted in the theme's workspace colour and dashed, so
+that it is not taken for a topic (outlined) or a tag (filled).
+
 ## Functions
 
 ### LinkCard()

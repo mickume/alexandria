@@ -120,11 +120,13 @@ account and checks the PKCE verifier as Google does.
   and Alexandria's mark.
   `components/LinkCard` shows one link: its title, its site address and
   Open open the site in a new tab, through `/api/v1/links/{id}/open` so the
-  visit counts as a use. Open, Read (when a snapshot is stored) and Pin stay on
+  visit counts as a use, and the Copy icon after the title puts the link's
+  address on the clipboard. Open, Read (when a snapshot is stored) and Pin stay on
   the card; Take snapshot (Retake snapshot), Details, Refresh, Add to
   workspace, Remove from workspace and Delete are behind its ⋯ More actions
   button, a
-  dropdown menu (the workspace picker its submenu) that closes on Escape, on
+  dropdown menu (Add to workspace shows the workspaces in the menu's place, with
+  Back, rather than in a submenu, which an Apple Pencil could not work) that closes on Escape, on
   a click elsewhere and once an action is chosen; what an action in it did is
   said in a toast. Toasts (a delete's Undo among them) come from the one
   `<Toaster>` in `App.tsx`, and a deletion that cannot be undone is confirmed

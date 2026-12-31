@@ -836,6 +836,13 @@
     color: var(--primary);
   }
 
+  /* Copy sits right after the title, on its first line, and takes no more height than that line. */
+  .card-copy {
+    align-self: flex-start;
+    margin: -0.125rem 0 -0.125rem -0.25rem;
+    color: var(--muted-foreground);
+  }
+
   .card-host {
     color: inherit;
   }
