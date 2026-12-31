@@ -2,43 +2,38 @@
 
 ## Functions
 
-### WorkspacePicker()
+### WorkspaceMenu()
 
-> **WorkspacePicker**(`__namedParameters`): `Element`
+> **WorkspaceMenu**(`__namedParameters`): `string` \| `number` \| `bigint` \| `boolean` \| `Element` \| `Iterable`\<`ReactNode`, `any`, `any`\> \| `Promise`\<`AwaitedReactNode`\> \| `null` \| `undefined`
 
-'Add to workspace' on a card or a link's detail page: the owner's
-workspaces by name, those already holding the link checked; choosing
-another adds the link at its bottom. In a card's menu (`submenu`) it is a
-submenu of that menu; on its own it is a menu under a button of an action
-list.
+The items of a card's menu with 'Add to workspace' among them: `children`
+places that item, and choosing it shows the workspaces in the menu's place,
+once they are loaded, with Back to return. Not a submenu: a submenu opens
+and closes on the pointer's hovering, which an iPad’s Pencil cannot work.
 
 #### Parameters
 
 ##### \_\_namedParameters
 
-###### icon?
+`Picking` & `object`
 
-`ReactNode`
+#### Returns
 
-An icon before the label.
+`string` \| `number` \| `bigint` \| `boolean` \| `Element` \| `Iterable`\<`ReactNode`, `any`, `any`\> \| `Promise`\<`AwaitedReactNode`\> \| `null` \| `undefined`
 
-###### linkId
+***
 
-`string`
+### WorkspacePicker()
 
-###### memberOf
+> **WorkspacePicker**(`__namedParameters`): `Element`
 
-`string`[]
+'Add to workspace' in the action list of a link's detail page: a button with the workspaces in a menu under it.
 
-###### onAdded
+#### Parameters
 
-(`workspace`) => `void`
+##### \_\_namedParameters
 
-###### submenu?
-
-`boolean` = `false`
-
-Whether the picker is a submenu of the dropdown menu it is in.
+`Picking` & `object`
 
 #### Returns
 

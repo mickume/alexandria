@@ -34,6 +34,33 @@ describe('a card’s links to the site', () => {
   });
 });
 
+describe('a card’s Copy link', () => {
+  it.each([
+    { clipboard: 'takes', write: () => Promise.resolve(), said: 'link copied' },
+    {
+      clipboard: 'refuses',
+      write: () => Promise.reject(new Error('denied')),
+      said: 'could not copy the link',
+    },
+  ])('says “$said” when the clipboard $clipboard the address', async ({ write, said }) => {
+    const writeText = vi.fn(write);
+    vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText } });
+    try {
+      render(
+        <>
+          <LinkCard link={link} actions={{ onPin: noop, onUnpin: noop, onDelete: noop }} />
+          <Toaster />
+        </>,
+      );
+      fireEvent.click(screen.getByRole('button', { name: 'Copy link' }));
+      expect(await screen.findByText(said)).toBeTruthy();
+      expect(writeText).toHaveBeenCalledExactlyOnceWith('https://example.com/a');
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+});
+
 describe('a card’s More actions menu', () => {
   const stored = makeLink({ id: 'abc', state: 'active', has_snapshot: true, title: 'Stored' });
   const actions = {
@@ -479,6 +506,45 @@ describe('adding a link to a workspace from its card', () => {
     await act(async () => screen.getByRole('menuitem', { name: 'Add to workspace' }).click());
     await act(async () => (await screen.findByRole('menuitemcheckbox', { name: 'A' })).click());
     expect(api.sent('POST')).toHaveLength(1);
+  });
+
+  it('keeps the menu as it is until the workspaces are loaded, and Back returns to it', async () => {
+    let answer = () => {};
+    const loaded = new Promise<void>((resolve) => (answer = resolve));
+    installFakeApi(
+      new FakeApi().on('GET', '/api/v1/workspaces', async () => {
+        await loaded;
+        return { status: 200, body: { items: [], next_cursor: null } };
+      }),
+    );
+    render(<Holder link={makeLink({ id: 'k' })} />);
+    await moreActions();
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Add to workspace' }));
+    expect(
+      screen.getByRole('menuitem', { name: 'Add to workspace' }).getAttribute('aria-busy'),
+    ).toBe('true');
+    expect(screen.getByRole('menuitem', { name: 'Delete' })).toBeTruthy();
+
+    await act(async () => answer());
+    expect(await screen.findByRole('menuitem', { name: 'No workspaces yet.' })).toBeTruthy();
+    expect(screen.queryByRole('menuitem', { name: 'Delete' })).toBeNull();
+
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Back' }));
+    expect(screen.getByRole('menuitem', { name: 'Delete' })).toBeTruthy();
+  });
+
+  it('says so and keeps the menu when the workspaces cannot be loaded', async () => {
+    installFakeApi(new FakeApi().on('GET', '/api/v1/workspaces', 'network-error'));
+    render(
+      <>
+        <Holder link={makeLink({ id: 'k' })} />
+        <Toaster />
+      </>,
+    );
+    await moreActions();
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Add to workspace' }));
+    expect(await screen.findByText('could not load the workspaces')).toBeTruthy();
+    expect(screen.getByRole('menuitem', { name: 'Delete' })).toBeTruthy();
   });
 });
 
